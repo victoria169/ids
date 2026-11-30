@@ -51,7 +51,7 @@ params = {
     'feature_fraction': 0.8,
     'bagging_fraction': 0.8,
     'bagging_freq': 1,
-    'is_unbalance': False,
+    'is_unbalance': True,
     'random_state': 67,
     'verbosity': -1,
     'min_data_in_leaf': 40,

@@ -43,23 +43,28 @@ testing_data = lgb.Dataset(X_test, label = y_test, reference = training_data)
 
 params = {
     'objective': 'binary',
-    'metric': ['binary_logloss','auc'],
+    'metric': ['binary_logloss', 'auc'],
     'boosting_type': 'gbdt',
-    'learning_rate': 0.05,
-    'num_leaves': 67,
-    'num_iterations': 50,
+    'learning_rate': 0.03,
+    'num_leaves': 15,
     'max_depth': -1,
     'feature_fraction': 0.8,
     'bagging_fraction': 0.8,
-    'bagging-freq': 1,
-    'is_unbalance': True,
+    'bagging_freq': 1,
+    'is_unbalance': False,
     'random_state': 67,
     'verbosity': -1,
-    'min_data_in_leaf': 20,
-    'min_sum_hessian_in_leaf': 1.5,
+    'min_data_in_leaf': 40,
+    'min_sum_hessian_in_leaf': 0.1,
     'min_gain_to_split': 0.0
 }
 
+num_round = 1000
+
+callbacks = [
+    lgb.early_stopping(stopping_rounds=50),
+    lgb.log_evaluation(period=50)
+]
 num_round = 1000
 callbacks = [lgb.early_stopping(stopping_rounds=50),lgb.log_evaluation(period=50)]
 
@@ -72,7 +77,7 @@ model = lgb.train(
 )
 
 y_pred_probs = model.predict(X_test, num_iteration = model.best_iteration)
-y_pred = (y_pred_probs >= 0.5).astype(int)
+y_pred = (y_pred_probs >= 0.44).astype(int)
 
 print(classification_report(y_test, y_pred))
 print(f"ROC-AUC Score: {roc_auc_score(y_test,y_pred_probs):.4f}")

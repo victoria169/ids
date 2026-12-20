@@ -22,6 +22,7 @@ packet_count = np.maximum(1, (bytes_sent/500.0)+np.random.normal(0,1.5,size=n_sa
 protocol = np.random.choice(["tcp","udp","icmp"], size=n_samples, p=[0.70,0.20,0.10])
 #tcp, udp, and icmp are traffie features that can indicate risk but are not a 100% guarantee of an attack, these are the type of network langauge the connection use
 #p represents the probability that one network will be chosen over the others
+#tcp, etc themselves are networking protocols that handle how data moves and how network reports problems
 
 #random noise
 services = [f"svc_{i}" for i in range(15)]

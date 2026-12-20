@@ -71,6 +71,8 @@ logit = (
     #log1p function compresses huge skewed byte transfers onto a gentle scale also makes sure you never get log(0)
     + protocol_risk
     + np.where((login_failures>=4) & (protocol == "icmp"), 1.2, 0.0) #interaction between login failures and protocol type
+    + tiny_packet_flood
+    + heavy_payload
     + np.random.normal(0,0.6,size=n_samples) #noise
 )
 

@@ -22,7 +22,7 @@ packet_count = np.maximum(1, (bytes_sent/500.0)+np.random.normal(0,1.5,size=n_sa
 bytes_per_packet = bytes_sent/np.maximum(packet_count,1)
 #characteristics indicative of attack
 tiny_packet_flood = np.where(bytes_per_packet < 120,1.0,0.0) #defines a binary switch 0/1
-heavy_payload = np.where(bytes_per_packet > 1200,0,8,0.0) #same thing but 0.8 gives a log odds boost
+heavy_payload = np.where(bytes_per_packet > 1200,0.8,0.0) #same thing but 0.8 gives a log odds boost
 
 
 protocol = np.random.choice(["tcp","udp","icmp"], size=n_samples, p=[0.70,0.20,0.10])
@@ -50,7 +50,7 @@ X = pd.DataFrame({
     "bytes_sent": bytes_sent,
     "packet_count": packet_count,
     "protocol": protocol,
-    "service": servce,
+    "service": service,
     **noise_cols
 })
 X["protocol"] = X["protocol"].astype("category")

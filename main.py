@@ -38,25 +38,32 @@ service = np.random.choice(services, size=n_samples,p=svc_probs)
 noise_cols = {f"noise{i}": np.random.uniform(0,1,size=n_samples) for i in range(41)}
 #adds random columns to the rows of the sample network connections
 
-X = pd.DataFrame(np.random.rand(n_samples,n_features),columns = [f"feature_{i}" for i in range(n_features)])
+X = pd.DataFrame({
+    "login_failures": login_failures,
+    "connection_duration": connection_duration,
+    "bytes_sent": bytes_sent,
+    "packet_coiunt": packet_count,
+    "protocol": protocol,
+    "service": servce,
+    **noise_cols
+})
+X["protocol"] = X["protocol"].astype("category")
+X["service"] = X["service"].astype("category")
 
-
-
-X['protocol'] = pd.Categorical(np.random.choice(['tcp','udp','icmp'], size=n_samples))
-#more balanced dataset
 #udp is least likely to be attack and icmp is most likely to be attack
-protocol_effect = X["protocol"].map({"tcp": 0.6, "udp": -0.3, "icmp": 1.1}).astype(float)
+protocol_risk = X["protocol"].map({"tcp": 0.6, "udp": -0.3, "icmp": 1.1}).astype(float)
 
 #right now these features are js blank variables but can later assign them things like connection duration, byte counts, failed login counts, etc
 #note that there are multiple different "features" that can point to an attack
 #the features above this code are protocols, but other features should be added to increase deduction ability
 logit = (
     -3.2  # baseline log odds when features and ref protocol effect is 0; starts low to keep overall attack prevalence 15% 
-    + 2.8 * X["feature_0"] #positive, increases attack probability
-    + 2.4 * X["feature_1"]
-    - 1.5 * X["feature_2"] #negative, decreases attack probability
-    + 2.2 * (X["feature_0"] * X["feature_1"])  #non-linear interaction
-    + protocol_effect
+    + 0.45 * login_failures #positive, increases attack probability
+    + 0.03 * np.clip(connection_duration,0,60)
+    + 0.35 * np.loglp(bytes_sent) - 2.4
+    + protocol_risk
+    + np.where((login_failures>=4) & (protocol == "icmp"), 1.2, 0.0) #interaction between login failures and protocol type
+    + np.random.normal(0,0.6,size=n_samples) #noise
 )
 
 #converts each sample's risk (logit) into attack probability

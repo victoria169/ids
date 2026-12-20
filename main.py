@@ -30,6 +30,7 @@ service = np.random.choice(services, size=n_samples,p=svc_probs)
 #label random services
 #define probabilies that the services appear in traffic with purposeful skew corresponding to each label
 #randomly picks a service for each sample using weighted probablities
+#tests whether lightgbm overfits rare categories
 
 X = pd.DataFrame(np.random.rand(n_samples,n_features),columns = [f"feature_{i}" for i in range(n_features)])
 

@@ -19,7 +19,7 @@ bytes_sent = np.random.lognormal(mean=7.0, sigma=1.2, size=n_samples)
 packet_count = np.maximum(1, (bytes_sent/500.0)+np.random.normal(0,1.5,size=n_samples)).round()
 #assumes that every packet contians 500.0 bytes, random adds noise to mimick realistic network variation
 #different ratios can indicate different attacks (search it)
-bytes_per_packet = bytes_sent/np.maximum(packet_counts,1)
+bytes_per_packet = bytes_sent/np.maximum(packet_count,1)
 #characteristics indicative of attack
 tiny_packet_flood = np.where(bytes_per_packet < 120,1.0,0.0) #defines a binary switch 0/1
 heavy_payload = np.where(bytes_per_packet > 1200,0,8,0.0) #same thing but 0.8 gives a log odds boost
@@ -48,7 +48,7 @@ X = pd.DataFrame({
     "login_failures": login_failures,
     "connection_duration": connection_duration,
     "bytes_sent": bytes_sent,
-    "packet_coiunt": packet_count,
+    "packet_count": packet_count,
     "protocol": protocol,
     "service": servce,
     **noise_cols

@@ -6,13 +6,30 @@ from sklearn.metrics import classification_report, roc_auc_score
 
 np.random.seed(67)
 n_samples = 10000
-n_features = 30
+
+#specific features that can suggest an attack depending on their numerical value
+login_failures = np.random.poisson(lam=1.2, size=n_samples) 
+#lam represents lamda = the average rate per connection, feel free to search up poisson distribution formula
+connection_duration = np.random.exponential(scale=12.0, size=n_samples)
+#scale means average duration
+bytes_sent = np.random.lognormal(mean=7.0, sigma=1.2, size=n_samples)
+#mean is mean of underlying normal distribution lnx, sigma is standard dev of lnx
+#total amount of data sent, each of which are sent in a packet
+packet_count = np.maximum(1, (bytes_sent/500.0)+np.random.normal(0,1.5,size=n_samples)).round()
+#assumes that every packet contians 500.0 bytes, random adds noise to mimick realistic network variation
+#different ratios can indicate different attacks (search it)
+
+protocol = np.random.choice(["tcp","udp","icmp"], size=n_samples, p=[0.70,0.20,0.10])
+#tcp, udp, and icmp are traffie features that can indicate risk but are not a 100% guarantee of an attack, these are the type of network langauge the connection use
+#p represents the probability that one network will be chosen over the others
+
+#noise
+services = [f"svc"]
 
 X = pd.DataFrame(np.random.rand(n_samples,n_features),columns = [f"feature_{i}" for i in range(n_features)])
 
-#tcp, udp, and icmp are traffie features that can indicate risk but are not a 100% guarantee of an attack
-#ill see if there are other features later
-#these are abbrev. so you can search up the terms to better understand them
+
+
 X['protocol'] = pd.Categorical(np.random.choice(['tcp','udp','icmp'], size=n_samples))
 #more balanced dataset
 #udp is least likely to be attack and icmp is most likely to be attack

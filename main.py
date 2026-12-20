@@ -12,12 +12,18 @@ login_failures = np.random.poisson(lam=1.2, size=n_samples)
 #lam represents lamda = the average rate per connection, feel free to search up poisson distribution formula
 connection_duration = np.random.exponential(scale=12.0, size=n_samples)
 #scale means average duration
+
 bytes_sent = np.random.lognormal(mean=7.0, sigma=1.2, size=n_samples)
 #mean is mean of underlying normal distribution lnx, sigma is standard dev of lnx
 #total amount of data sent, each of which are sent in a packet
 packet_count = np.maximum(1, (bytes_sent/500.0)+np.random.normal(0,1.5,size=n_samples)).round()
 #assumes that every packet contians 500.0 bytes, random adds noise to mimick realistic network variation
 #different ratios can indicate different attacks (search it)
+bytes_per_packet = bytes_sent/np.maximum(packet_counts,1)
+#characteristics indicative of attack
+tiny_packet_flood = np.where(bytes_per_packet < 120,1.0,0.0) #defines a binary switch 0/1
+heavy_payload = np.where(bytes_per_packet > 1200,0,8,0.0) #same thing but 0.8 gives a log odds boost
+
 
 protocol = np.random.choice(["tcp","udp","icmp"], size=n_samples, p=[0.70,0.20,0.10])
 #tcp, udp, and icmp are traffie features that can indicate risk but are not a 100% guarantee of an attack, these are the type of network langauge the connection use

@@ -23,8 +23,13 @@ protocol = np.random.choice(["tcp","udp","icmp"], size=n_samples, p=[0.70,0.20,0
 #tcp, udp, and icmp are traffie features that can indicate risk but are not a 100% guarantee of an attack, these are the type of network langauge the connection use
 #p represents the probability that one network will be chosen over the others
 
-#noise
-services = [f"svc"]
+#random noise
+services = [f"svc_{i}" for i in range(15)]
+svc_probs = np.array([0.30,0.20,0.15,0.10,0.08,0.05,0.03,0.02,0.02,0.015,0.01,0.01,0.005,0.005,0.005])
+service = np.random.choice(services, size=n_samples,p=svc_probs)
+#label random services
+#define probabilies that the services appear in traffic with purposeful skew corresponding to each label
+#randomly picks a service for each sample using weighted probablities
 
 X = pd.DataFrame(np.random.rand(n_samples,n_features),columns = [f"feature_{i}" for i in range(n_features)])
 

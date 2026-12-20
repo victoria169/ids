@@ -32,6 +32,11 @@ service = np.random.choice(services, size=n_samples,p=svc_probs)
 #randomly picks a service for each sample using weighted probablities
 #tests whether lightgbm overfits rare categories
 
+#add more random noise
+#purpose is to see if lightgbm wastes splits on useless random noise
+noise_cols = {f"noise{i}": np.random.uniform(0,1,size=n_samples) for i in range(41)}
+#adds random columns to the rows of the sample network connections
+
 X = pd.DataFrame(np.random.rand(n_samples,n_features),columns = [f"feature_{i}" for i in range(n_features)])
 
 

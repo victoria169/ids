@@ -58,9 +58,11 @@ protocol_risk = X["protocol"].map({"tcp": 0.6, "udp": -0.3, "icmp": 1.1}).astype
 #the features above this code are protocols, but other features should be added to increase deduction ability
 logit = (
     -3.2  # baseline log odds when features and ref protocol effect is 0; starts low to keep overall attack prevalence 15% 
-    + 0.45 * login_failures #positive, increases attack probability
-    + 0.03 * np.clip(connection_duration,0,60)
-    + 0.35 * np.loglp(bytes_sent) - 2.4
+    + 0.45 * login_failures #positive, increases attack probability but not by much (look at multiplier)
+    + 0.03 * np.clip(connection_duration,0,60) 
+    #clip forces every value into range [0,60], single outlier can't blow up logit
+    + 0.35 * np.log1p(bytes_sent) - 2.4 #centered around ln(bytes)=7.0, -2.4 zeros the value
+    #log1p function compresses huge skewed byte transfers onto a gentle scale also makes sure you never get log(0)
     + protocol_risk
     + np.where((login_failures>=4) & (protocol == "icmp"), 1.2, 0.0) #interaction between login failures and protocol type
     + np.random.normal(0,0.6,size=n_samples) #noise
